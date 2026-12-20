@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UNO Q &#37002;&#32232; AI &#27683;&#35937;&#33287;&#36554;&#36895;&#38928;&#28204;&#31995;&#32113;</title>
+  <link rel="stylesheet" href="style.css?v=classroom-zh1" />
+  <style>
+    .clean-panel {
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: flex-start !important;
+      align-items: flex-start !important;
+      text-align: left !important;
+      padding: 22px !important;
+      gap: 12px !important;
+      min-height: 255px;
+      position: relative !important;
+    }
+    .clean-panel * {
+      position: static !important;
+      transform: none !important;
+    }
+    .metric-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      width: 100%;
+    }
+    .metric-pill {
+      background: rgba(255,255,255,0.88);
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 14px;
+      flex: 1;
+      min-width: 120px;
+    }
+  </style>
+</head>
+<body>
+  <main class="page-shell">
+    <header class="hero">
+      <p class="eyebrow">Arduino UNO Q &#65372; Edge ML &#36914;&#38542;&#26234;&#24935;&#20132;&#36890; AIoT &#23560;&#38988;</p>
+      <h1>AI &#27683;&#35937;&#24863;&#30693;&#33287;&#26410;&#20358;&#36554;&#36895;&#38928;&#28204;&#30475;&#26495;</h1>
+      <p class="lead">&#32080;&#21512; Open-Meteo &#21363;&#26178;&#27683;&#35937;&#24863;&#28204;&#33287; UNO Q &#37002;&#32232;&#27231;&#22120;&#23416;&#32722;&#27169;&#22411;&#65292;&#38928;&#28204;&#26410;&#20358; 15 &#20998;&#37912;&#36554;&#36895;&#33287;&#22622;&#36554;&#27231;&#29575;&#65292;&#20006;&#21516;&#27493;&#39509;&#21205; STM32 LED &#30697;&#38499;&#39023;&#31034;&#38928;&#35686;&#12290;</p>
+    </header>
+
+    <section class="control-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <h2>1. &#36984;&#25799;&#30435;&#25511;&#36335;&#27573; / &#33258;&#35330;&#22320;&#40670;</h2>
+        <span id="connStatus" style="font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;background:#fef3c7;color:#92400e;">&#36899;&#32218;&#20013;...</span>
+      </div>
+      <div class="button-row" style="flex-wrap:wrap;gap:10px;margin-top:12px;">
+        <button class="primary" type="button" onclick="sendCmd('select_route',{route:'Suhua'})">&#21488;9&#32218; &#34311;&#33457;&#25913;</button>
+        <button class="secondary" type="button" onclick="sendCmd('select_route',{route:'Freeway5'})">&#22283;&#36947;5&#34399; &#38634;&#23665;&#38567;&#36947;</button>
+        <button class="secondary" type="button" onclick="sendCmd('select_route',{route:'Freeway1'})">&#22283;&#36947;1&#34399; &#21488;&#21271;-&#26691;&#22290;</button>
+        <button class="secondary" type="button" onclick="sendCmd('select_route',{route:'HualienCity'})">&#33457;&#34030;&#24066;&#21312;&#24185;&#36947;</button>
+        <button id="rotateBtn" class="secondary" type="button" onclick="sendCmd('toggle_rotate',{})">&#33258;&#21205;&#36650;&#25773;&#65306;&#38364;&#38281;</button>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;">
+        <input id="customInput" type="text" placeholder="&#36664;&#20837;&#20219;&#24847;&#22320;&#40670;&#25110;&#36335;&#21517; (&#20363;&#22914;&#65306;&#22826;&#39791;&#38307;&#12289;&#21488;&#20013;&#21488;&#28771;&#22823;&#36947;)" style="flex:1;min-width:240px;padding:10px 14px;border:1px solid #cbd5e1;border-radius:8px;" />
+        <button class="primary" type="button" onclick="sendCustom()">&#26597;&#35426;&#27492;&#22320;&#40670;</button>
+      </div>
+      <div class="button-row" style="flex-wrap:wrap;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid #e2e8f0;">
+      </div>
+    </section>
+
+    <section class="video-grid" style="grid-template-columns: 1fr 1fr;">
+      <article class="video-card">
+        <div class="card-heading">
+          <div><p class="step">2. IoT &#36554;&#27969;&#33287;&#27683;&#35937;&#24863;&#28204;&#25976;&#25818;</p><h2 id="t-route">&#35712;&#21462;&#20013;...</h2></div>
+          <span class="badge">LIVE SENSORS</span>
+        </div>
+        <div id="t-box" class="video-stage clean-panel" style="background:#f0fdf4;">
+          <div id="t-level" style="font-size:20px;font-weight:800;color:#15803d;">&#35712;&#21462;&#20013;...</div>
+          <div class="metric-row">
+            <div class="metric-pill">
+              <div style="font-size:12px;color:#64748b;font-weight:700;">&#30446;&#21069;&#21363;&#26178;&#36554;&#36895;</div>
+              <div><span id="t-speed" style="font-size:34px;font-weight:900;color:#0f172a;">--</span> <span style="font-size:13px;color:#475569;">/ &#36895;&#38480; <b id="t-limit">--</b> km/h</span></div>
+            </div>
+            <div class="metric-pill">
+              <div style="font-size:12px;color:#0369a1;font-weight:700;">&#21363;&#26178;&#27683;&#35937;&#24863;&#28204;</div>
+              <div style="font-size:20px;font-weight:800;color:#0f172a;"><span id="t-temp">--</span>&deg;C &#65372; <span id="t-rain">--</span> mm</div>
+              <div id="t-wxdesc" style="font-size:12px;color:#475569;">-</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <span style="background:#fef3c7;color:#92400e;padding:6px 12px;border-radius:6px;font-size:13px;font-weight:700;">&#26495;&#36617; LED &#30697;&#38499;&#65306;<b id="t-led">AI-TRAF</b></span>
+            <span style="font-size:12px;color:#64748b;">&#20358;&#28304;&#65306;<span id="t-source">-</span></span>
+          </div>
+        </div>
+      </article>
+
+      <article class="video-card">
+        <div class="card-heading">
+          <div><p class="step">3. Edge ML &#26410;&#20358; 15 &#20998;&#37912;&#38928;&#28204;</p><h2>AI &#36554;&#36895;&#36264;&#21218;&#33287;&#22622;&#36554;&#39080;&#38570;&#20998;&#26512;</h2></div>
+          <span class="badge accent">EDGE ML</span>
+        </div>
+        <div class="video-stage clean-panel" style="background:#f8fafc;">
+          <div class="metric-row">
+            <div class="metric-pill" style="border-color:#93c5fd;background:#eff6ff;">
+              <div style="font-size:12px;color:#1d4ed8;font-weight:700;">AI &#38928;&#28204; (+15 &#20998;&#37912;)</div>
+              <div><span id="t-pred" style="font-size:34px;font-weight:900;color:#1e3a8a;">--</span> <span style="font-size:13px;color:#1e40af;">km/h (&#26012;&#29575; <b id="t-slope">0</b>)</span></div>
+            </div>
+            <div class="metric-pill" style="border-color:#fca5a5;background:#fff1f2;">
+              <div style="font-size:12px;color:#be123c;font-weight:700;">&#22622;&#36554;&#30332;&#29983;&#27231;&#29575;</div>
+              <div><span id="t-prob" style="font-size:34px;font-weight:900;color:#9f1239;">--</span><span style="font-size:16px;font-weight:800;color:#be123c;">%</span> <span style="font-size:12px;color:#64748b;">(&#20449;&#24515;&#24230; <b id="t-conf">--</b>%)</span></div>
+            </div>
+          </div>
+          <div style="font-size:13px;font-weight:700;color:#0284c7;">AI &#26234;&#24935;&#36890;&#21220;&#27770;&#31574;&#24314;&#35696;&#65306;</div>
+          <p id="t-advice" style="font-size:15px;font-weight:600;color:#1e293b;line-height:1.55;margin:0;">&#27491;&#22312;&#22519;&#34892;&#37002;&#32232;&#27231;&#22120;&#23416;&#32722;&#26178;&#38291;&#24207;&#21015;&#25512;&#35542;...</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="control-card" style="margin-top:18px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <h2>4. &#21363;&#26178;&#36554;&#36895; vs. Edge ML &#26410;&#20358; 15 &#20998;&#37912;&#38928;&#28204;&#26354;&#32218;</h2>
+        <div style="font-size:13px;font-weight:700;">
+          <span style="color:#0f172a;">&#9644; &#23526;&#38555;&#36554;&#36895; (km/h)</span> &nbsp;&nbsp;
+          <span style="color:#2563eb;">&#9476; AI +15&#20998;&#38928;&#28204; (km/h)</span>
+        </div>
+      </div>
+      <canvas id="trendChart" width="900" height="200" style="width:100%;height:200px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;"></canvas>
+    </section>
+  </main>
+
+  <script src="libs/socket.io.min.js"></script>
+  <script>
+    const socket = io();
+    const statusEl = document.getElementById("connStatus");
+
+    socket.on("connect", function () {
+      statusEl.textContent = "\u5df2\u9023\u7dda\u81f3 UNO Q";
+      statusEl.style.background = "#dcfce7";
+      statusEl.style.color = "#166534";
+      socket.emit("request_latest", {});
+    });
+
+    socket.on("disconnect", function () {
+      statusEl.textContent = "\u9023\u7dda\u4e2d\u65b7";
+      statusEl.style.background = "#fee2e2";
+      statusEl.style.color = "#991b1b";
+    });
+
+    function sendCmd(eventName, payload) {
+      socket.emit(eventName, payload);
+    }
+
+    function sendCustom() {
+      const val = document.getElementById("customInput").value.trim();
+      if (val) socket.emit("custom_route", { place: val });
+    }
+
+    function drawChart(actualArr, predArr, limit) {
+      const canvas = document.getElementById("trendChart");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const maxVal = Math.max(limit || 100, 100);
+      const padL = 42, padR = 20, padT = 18, padB = 26;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.fillStyle = "#64748b";
+      ctx.font = "12px sans-serif";
+      ctx.lineWidth = 1;
+      for (let v = 0; v <= maxVal; v += 25) {
+        const y = padT + plotH - (v / maxVal) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(W - padR, y);
+        ctx.stroke();
+        ctx.fillText(v + "k", 6, y + 4);
+      }
+
+      if (!actualArr || actualArr.length === 0) return;
+      const n = actualArr.length;
+      const stepX = n > 1 ? plotW / (n - 1) : plotW;
+
+      function plotLine(arr, color, dashed) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 3;
+        ctx.setLineDash(dashed ? [7, 5] : []);
+        ctx.beginPath();
+        arr.forEach((val, idx) => {
+          const x = padL + (n === 1 ? plotW / 2 : idx * stepX);
+          const y = padT + plotH - (Math.min(maxVal, val) / maxVal) * plotH;
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        ctx.restore();
+
+        arr.forEach((val, idx) => {
+          const x = padL + (n === 1 ? plotW / 2 : idx * stepX);
+          const y = padT + plotH - (Math.min(maxVal, val) / maxVal) * plotH;
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(x, y, 4, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      plotLine(actualArr, "#0f172a", false);
+      if (predArr && predArr.length === n) {
+        plotLine(predArr, "#2563eb", true);
+      }
+    }
+
+    function renderTraffic(d) {
+      if (!d) return;
+      document.getElementById("t-route").textContent = d.route_name || "-";
+      document.getElementById("t-speed").textContent = d.speed ?? "--";
+      document.getElementById("t-pred").textContent = d.pred_speed ?? "--";
+      document.getElementById("t-prob").textContent = d.jam_prob ?? "--";
+      document.getElementById("t-slope").textContent = (d.slope >= 0 ? "+" : "") + (d.slope ?? 0);
+      document.getElementById("t-conf").textContent = d.conf ?? "--";
+      document.getElementById("t-limit").textContent = d.limit ?? "--";
+      document.getElementById("t-temp").textContent = d.temp ?? "--";
+      document.getElementById("t-rain").textContent = d.rain ?? "0.0";
+      document.getElementById("t-wxdesc").textContent = d.wx_desc || "-";
+      document.getElementById("t-led").textContent = d.led_text || "-";
+      document.getElementById("t-source").textContent = d.source || "-";
+      document.getElementById("t-advice").textContent = d.advice || "-";
+
+      const rotBtn = document.getElementById("rotateBtn");
+      if (rotBtn) {
+        rotBtn.textContent = d.auto_rotate ? "\u81ea\u52d5\u8f2a\u64ad\uff1a\u958b\u555f\u4e2d (5s)" : "\u81ea\u52d5\u8f2a\u64ad\uff1a\u95dc\u9589";
+        rotBtn.style.background = d.auto_rotate ? "#0284c7" : "";
+        rotBtn.style.color = d.auto_rotate ? "#ffffff" : "";
+      }
+
+      const lvl = document.getElementById("t-level"), box = document.getElementById("t-box");
+      lvl.textContent = d.level || "-";
+      lvl.style.color = d.color === "red" ? "#dc2626" : (d.color === "yellow" ? "#d97706" : "#15803d");
+      box.style.background = d.color === "red" ? "#fef2f2" : (d.color === "yellow" ? "#fffbeb" : "#f0fdf4");
+
+      drawChart(d.hist_actual, d.hist_pred, d.limit);
+    }
+
+    socket.on("traffic_update", renderTraffic);
+  </script>
+</body>
+</html>

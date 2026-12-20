@@ -1,0 +1,4 @@
+name: UNO Q AI Smart Traffic Monitor
+description: Real-time Road Traffic & Commute AI Advisor with LED Matrix Display
+bricks:
+  - arduino:web_ui: {}
